@@ -528,7 +528,7 @@ RemoveDupes.MessengerOverlay.populateDupeSetsHash = function* (searchData) {
     let formatted = `${RemoveDupes.Strings.format('failed_getting_messages', [folder.name])}\n`;
     console.error(formatted);
     dump(formatted);
-    return false;
+    return null;
   };
 
   let possiblyReportProgress = (time) => {
