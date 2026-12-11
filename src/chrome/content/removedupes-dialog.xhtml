@@ -15,20 +15,21 @@
         buttons="accept,cancel"
         onload="initDupeReviewDialog();"
         id="removeDuplicatesReviewDialog"
-        title="&removedupes_dialog.dialog_title;">
+        title="&removedupes_dialog.dialog_title;"
+        style="min-width: 650px">
 
   <script type="application/javascript" src="chrome://global/content/globalOverlay.js"/>
   <script type="application/javascript" src="chrome://messenger/content/widgetglue.js"/>
   <script type="application/javascript" src="chrome://removedupes/content/removedupes-dialog.js"/>
 
-  <hbox style="width: 650px; flex: 1 1 auto; padding: 0.5em; resize: both">
-    <vbox style="padding-bottom: 1em; resize: both">
+  <hbox flex="1" style="width: 100%; flex: 1 1 auto; padding: 0.5em">
+    <vbox style="padding-bottom: 1em; resize: both; overflow: auto">
       <description class="header">&removedupes_dialog.tree_label;</description>
       <spacer />
       <tree id="dupeSetsTree"
             enableColumnDrag="true"
             resizable="true"
-            style="height: 400px; flex: auto"
+            style="height: 400px; flex: auto; box-sizing: border-box; overflow: auto"
             persist="sortColumn sortDirection"
             onkeydown="onTreeKeyPress(event);"
             onkeyup="onTreeKeyUp(event);"
