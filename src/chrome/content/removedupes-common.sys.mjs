@@ -78,21 +78,21 @@ ChromeUtils.defineLazyGetter(RemoveDupes, 'Prefs', () => {
 
 RemoveDupes.StatusBar = {};
 
-RemoveDupes.StatusBar.statusFeedback = function (window_) {
-  return window_.MsgStatusFeedback ?? window_.statusFeedback ?? window_.MessageStatusFeedback;
+RemoveDupes.StatusBar.statusFeedback = function (windowWithStatusBar) {
+  return windowWithStatusBar.MsgStatusFeedback ?? windowWithStatusBar.statusFeedback ?? windowWithStatusBar.MessageStatusFeedback;
 };
 
-RemoveDupes.StatusBar.showProgress = function (window_, progressFraction) {
-  return this.statusFeedback(window_)?.showProgress?.(progressFraction);
+RemoveDupes.StatusBar.showProgress = function (windowWithStatusBar, progressFraction) {
+  return this.statusFeedback(windowWithStatusBar)?.showProgress?.(progressFraction);
 };
 
-RemoveDupes.StatusBar.setStatus = function (window_, statusString) {
-  this.statusFeedback(window_)?.showStatusString(statusString);
+RemoveDupes.StatusBar.setStatus = function (windowWithStatusBar, statusString) {
+  this.statusFeedback(windowWithStatusBar)?.showStatusString(statusString);
 };
 
-RemoveDupes.StatusBar.setNamedStatus = function (window_, stringName, formatArguments) {
+RemoveDupes.StatusBar.setNamedStatus = function (windowWithStatusBar, stringName, formatArguments) {
   let formattedString = RemoveDupes.Strings.format(stringName, formatArguments);
-  this.setStatus(window_, formattedString);
+  this.setStatus(windowWithStatusBar, formattedString);
 };
 
 //---------------------------------------------------------
@@ -150,15 +150,16 @@ RemoveDupes.Removal.arrangeMessagesByFolder = function (messageSetsHashMap, have
 };
 
 // Returns true on success, false on failure
-RemoveDupes.Removal.moveMessages = function (appWindow, msgWindow, messageSetsHashMap, targetFolder, haveMessageRecords)  {
-  var messagesByFolder = this.arrangeMessagesByFolder(messageSetsHashMap, haveMessageRecords);
+RemoveDupes.Removal.moveMessages = function (
+  appWindow, windowWithStatusBar, messageSetsHashMap, targetFolder, haveMessageRecords)  {
+  let messagesByFolder = this.arrangeMessagesByFolder(messageSetsHashMap, haveMessageRecords);
 
   // TODO: iterate with field binding, e.g. for(const [key, { foo, bar }] of map) {
   for (let folderUri in messagesByFolder) {
     if (folderUri == targetFolder.URI) continue;
     try {
       RemoveDupes.Removal.moveMessagesFromFolder(
-        msgWindow,
+        windowWithStatusBar,
         messagesByFolder[folderUri].folder,
         messagesByFolder[folderUri].messageHeaders,
         targetFolder);
@@ -171,40 +172,42 @@ RemoveDupes.Removal.moveMessages = function (appWindow, msgWindow, messageSetsHa
   return true;
 };
 
-RemoveDupes.Removal.moveMessagesFromFolder = function (msgWindow, sourceFolder, removalMessageHdrs, targetFolder) {
+RemoveDupes.Removal.moveMessagesFromFolder = function (windowWithStatusBar, sourceFolder, removalMessageHdrs, targetFolder) {
   const MovingNotCopying = true;
   const NoListener = null;
   const AllowUndo = true;
-  RemoveDupes.StatusBar.setNamedStatus(msgWindow, 'moving_messages_from_to',
+  const Interactive = true;
+  RemoveDupes.StatusBar.setNamedStatus(windowWithStatusBar, 'moving_messages_from_to',
     [removalMessageHdrs.length, sourceFolder.abbreviatedName, targetFolder.abbreviatedName]);
   return MailServices.copy.copyMessages(
     sourceFolder, removalMessageHdrs, targetFolder,
-    MovingNotCopying, NoListener, msgWindow, AllowUndo);
+    MovingNotCopying, NoListener, Interactive, AllowUndo);
 };
 
-RemoveDupes.Removal.deleteMessagesFromFolder = function (appWindow, msgWindow, removalMessageHdrs, folder, folderUri) {
+RemoveDupes.Removal.deleteMessageFromFolder = function (appWindow, windowWithStatusBar, removalMessageHdrs, folder, folderUri) {
   try {
-    RemoveDupes.StatusBar.setNamedStatus(msgWindow, 'deleting_messages_from',
+    RemoveDupes.StatusBar.setNamedStatus(windowWithStatusBar, 'deleting_messages_from',
       [removalMessageHdrs.length, folder.abbreviatedName]);
 
     const DeletePermanently = true;
     const DeleteStorage = true;
     const NoListener = null;
     const AllowUndo = true; // does this really work? I doubt it...
-    folder.deleteMessages(removalMessageHdrs, msgWindow,
+    const Interactive = true;
+    folder.deleteMessages(removalMessageHdrs, Interactive,
       DeletePermanently, DeleteStorage, NoListener, AllowUndo);
     return true;
   } catch (ex) {
     appWindow.alert(RemoveDupes.Strings.getByName('failed_to_erase')); // todo: make this folder specific?
     console.error(`Failed erasing ${removalMessageHdrs.length} messages from folder ${
       folder.abbreviatedName}\n(${folderUri}):\n${ex}`);
-    RemoveDupes.StatusBar.setNamedStatus(msgWindow, 'failed_erasing_from_folder', [folder.abbreviatedName]);
+    RemoveDupes.StatusBar.setNamedStatus(windowWithStatusBar, 'failed_erasing_from_folder', [folder.abbreviatedName]);
     return false;
   }
 };
 
-RemoveDupes.Removal.deleteMessages = function (appWindow, msgWindow, messageSetsHashMap, haveMessageRecords)  {
-  // note that messenger and msgWindow have to be defined! if we're running from the
+RemoveDupes.Removal.deleteMessages = function (appWindow, windowWithStatusBar, messageSetsHashMap, haveMessageRecords)  {
+  // note that both messenger and windowWithStatusBar, have to be defined! if we're running from the
   // overlay of the 3-pane window, then this is ensured; otherwise,
   // the dupes review dialog should have gotten it as a parameter
   // and set a window-global variable of its own
@@ -224,7 +227,7 @@ RemoveDupes.Removal.deleteMessages = function (appWindow, msgWindow, messageSets
       break;
     }
     let deletionSucceeded = RemoveDupes.Removal.deleteMessagesFromFolder(
-      appWindow, msgWindow, messageHeaders, folder, folderUri);
+      appWindow, windowWithStatusBar, messageHeaders, folder, folderUri);
     if (!deletionSucceeded) { break; }
     anyDeletionsPerformed = true;
   }
