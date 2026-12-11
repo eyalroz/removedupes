@@ -2,10 +2,8 @@ const { RemoveDupes } = ChromeUtils.importESModule("chrome://removedupes/content
 const { MailUtils   } = ChromeUtils.importESModule("resource:///modules/MailUtils.sys.mjs");
 const { MailServices } = ChromeUtils.importESModule("resource:///modules/MailServices.sys.mjs");
 
-var msgWindow;
+var launching3PaneWindow;
   // the 3-pane window which opened us
-var messenger;
-  // msgWindow's messenger
 var dupeSets;
   // the sets of duplicate messages we're reviewing for deletion; sets are represented
   // by JS arrays, and are values of the properties of this object, with the common hash
@@ -148,8 +146,7 @@ function initDupeReviewDialog() {
   // so either we make the columns go away, or we show the non-compared
   // fields too by filling up the messageRecords...
 
-//  messenger              = window.arguments[0];
-  msgWindow              = window.arguments[0];
+  launching3PaneWindow   = window.arguments[0];
   // XXX TO DO:
   // Do we need this argument?
   useCriteria            = window.arguments[1];
@@ -536,7 +533,7 @@ function onAccept() {
   let retVal;
 
   if (action == 'delete_permanently') {
-    retVal = RemoveDupes.Removal.deleteMessages(window, msgWindow, dupeSets, HaveMessageRecords);
+    retVal = RemoveDupes.Removal.deleteMessages(window, launching3PaneWindow, dupeSets, HaveMessageRecords);
   } else {
     let moveTargetFolder = null;
     if (action == 'move_to_chosen_folder') {
@@ -556,7 +553,7 @@ function onAccept() {
       }
       moveTargetFolder = commonRootFolder.getFolderWithFlags(RemoveDupes.FolderFlags.Trash);
     }
-    retVal = RemoveDupes.Removal.moveMessages(window, msgWindow, dupeSets, moveTargetFolder, HaveMessageRecords);
+    retVal = RemoveDupes.Removal.moveMessages(window, launching3PaneWindow, dupeSets, moveTargetFolder, HaveMessageRecords);
   }
   if (retVal == false) { return false; }
   dupeSets = null; // Is this necessary?
