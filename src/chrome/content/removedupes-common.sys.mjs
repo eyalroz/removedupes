@@ -124,28 +124,25 @@ RemoveDupes.Removal.getLocalFoldersTrashFolder = function () {
 // list of headers
 
 RemoveDupes.Removal.arrangeMessagesByFolder = function (messageSetsHashMap, haveMessageRecords) {
-  let messagesByFolder = { }; // TODO: Consider using Map
+  let messagesByFolder = Object.create(null); // TODO: Consider using a Map
   for (const hashValue in messageSetsHashMap) {
     let messageSet = messageSetsHashMap[hashValue]; // cleaner iteration please!
-    let folderUri, messageHeader;
+    let messageUri;
     for (const messageInfo of messageSet) {
       if (haveMessageRecords) {
         const dupeMessageRecord = messageInfo;
         if (dupeMessageRecord.toKeep) { continue; }
-        messageHeader = MailServices.messageServiceFromURI(dupeMessageRecord.uri).messageURIToMsgHdr(dupeMessageRecord.uri);
+        messageUri = dupeMessageRecord.uri;
       } else {
-        const messageUri = messageInfo;
-        messageHeader = MailServices.messageServiceFromURI(messageUri).messageURIToMsgHdr(messageUri);
+        messageUri = messageInfo;
       }
-
-      let folderEntry = messagesByFolder[folderUri];
-      if (!folderEntry) {
-        folderEntry = {
-          folder : messageHeader.folder,
-          messageHeaders : []
-        };
-        messagesByFolder[folderUri] = folderEntry;
-      }
+      let messageHeader = MailServices.messageServiceFromURI(messageUri).messageURIToMsgHdr(messageUri);
+      let folderUri = messageHeader.folder.URI;
+      let folderEntry = messagesByFolder[folderUri] ?? {
+        folder : messageHeader.folder,
+        messageHeaders : []
+      };
+      messagesByFolder[folderUri] = folderEntry;
       folderEntry.messageHeaders.push(messageHeader);
     }
   }
