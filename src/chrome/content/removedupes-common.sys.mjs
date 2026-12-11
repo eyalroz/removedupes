@@ -164,7 +164,7 @@ RemoveDupes.Removal.moveMessages = function (appWindow, msgWindow, messageSetsHa
         targetFolder);
     } catch (ex) {
       appWindow.alert(RemoveDupes.Strings.format('failed_to_move_to_folder', [targetFolder.URI]));
-      console.log(`Failed moving messages from folder\n${folderUri}\ntoFolder\n${targetFolder.URI} :\n${ex}`);
+      console.log(`Failed moving messages from folder\n${folderUri}\nto folder\n${targetFolder.URI} :\n${ex}`);
       return false;
     }
   }
