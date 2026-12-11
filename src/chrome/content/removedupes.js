@@ -141,7 +141,8 @@ RemoveDupes.MessengerOverlay.addSearchFolders = function (folder, searchData) {
   if (folder.URI.substring(0, 7) == 'imap://') {
     let listener = new RemoveDupes.UpdateFolderDoneListener(folder, searchData);
     try {
-      MailServices.imap.liteSelectFolder(folder, listener, msgWindow);
+      const Interactive = true;
+      MailServices.imap.liteSelectFolder(folder, listener, Interactive);
       // no traversal of children - the listener will take care of that in due time
     } catch (ex) {
       searchData.numFoldersRemainingToTraverse--;
@@ -158,7 +159,7 @@ RemoveDupes.MessengerOverlay.addSearchFolders = function (folder, searchData) {
       // ok, let's go the reparse route then - at the price of asynchronicity
       let listener = new RemoveDupes.UpdateFolderDoneListener(folder, searchData);
       try {
-        folder.parseFolder(msgWindow, listener);
+        folder.parseFolder(true, listener);
       } catch (parseEx) {
         searchData.numFoldersRemainingToTraverse--;
       }
@@ -637,7 +638,7 @@ RemoveDupes.MessengerOverlay.messageBodyFromURI = function (msgURI) {
   let ScriptInputStream = ScriptInput.QueryInterface(Ci.nsIScriptableInputStream);
   ScriptInputStream.init(consumer);
   try {
-    MsgService.streamMessage(msgURI, MsgStream, msgWindow, null, false, null);
+    MsgService.streamMessage(msgURI, MsgStream, null, false, null);
   } catch (ex) {
     return null;
   }
@@ -731,7 +732,7 @@ RemoveDupes.MessengerOverlay.reviewAndRemoveDupes = function (searchData) {
       new Set([...searchData.originalsFolders].map((folder) => folder.URI)) : null;
     // open up a dialog in which the user sees all dupes we've found, and can decide which to delete
     window.openDialog(dialogURI, "removedupes", "chrome, resizable=yes",
-      msgWindow, searchData.useCriteria,
+      window, searchData.useCriteria,
       searchData.dupeSets, searchData.originalsFolderUris,
       searchData.allowMD5IDSubstitutes);
   } else {
@@ -742,7 +743,7 @@ RemoveDupes.MessengerOverlay.reviewAndRemoveDupes = function (searchData) {
     const DontHaveMessageRecords = false;
     let action = RemoveDupes.Prefs.get('default_action', null);
     if (action == 'delete_permanently') {
-      RemoveDupes.Removal.deleteMessages(window, msgWindow, searchData.dupeSets, DontHaveMessageRecords);
+      RemoveDupes.Removal.deleteMessages(window, searchData.dupeSets, DontHaveMessageRecords);
     } else {
       let targetFolderURI = RemoveDupes.Prefs.get('default_target_folder', null);
       let targetFolder = (targetFolderURI ? MailUtils.getExistingFolder(targetFolderURI) : null) ??
@@ -761,7 +762,7 @@ RemoveDupes.MessengerOverlay.reviewAndRemoveDupes = function (searchData) {
       // without user confirmation or review; we're keeping the first dupe
       // in every sequence of dupes and deleting the rest
       RemoveDupes.Removal.moveMessages(
-        window, msgWindow, searchData.dupeSets,
+        window, window, searchData.dupeSets,
         targetFolder, DontHaveMessageRecords);
     } // delete permanently?
   } // use the dialog?
