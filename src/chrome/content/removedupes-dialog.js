@@ -75,7 +75,7 @@ var DupeMessageRecord = function (messageUri) {
   this.subject      = messageHdr?.mime2DecodedSubject    ?? '(decoding failure)';
   this.author       = messageHdr?.mime2DecodedAuthor     ?? '(decoding failure)';
   this.recipients   = messageHdr?.mime2DecodedRecipients ?? '(decoding failure)';
-  this.ccList       = messageHdr.recipients;
+  this.ccList       = messageHdr.ccList;
   this.flags        = flagsToString(messageHdr.flags);
   this.lineCount    = messageHdr.lineCount;
   // by default, we're deleting dupes, but see also below
