@@ -188,14 +188,12 @@ RemoveDupes.Removal.deleteMessageFromFolder = function (appWindow, windowWithSta
   try {
     RemoveDupes.StatusBar.setNamedStatus(windowWithStatusBar, 'deleting_messages_from',
       [removalMessageHdrs.length, folder.abbreviatedName]);
-
-    const DeletePermanently = true;
-    const DeleteStorage = true;
+    const IsInteractive = true;
+    const DoDeleteStorage = true;
+    const IsNotMove = false; // We're deleting, not moving
     const NoListener = null;
     const AllowUndo = true; // does this really work? I doubt it...
-    const Interactive = true;
-    folder.deleteMessages(removalMessageHdrs, Interactive,
-      DeletePermanently, DeleteStorage, NoListener, AllowUndo);
+    folder.deleteMessages(removalMessageHdrs, IsInteractive, DoDeleteStorage, IsNotMove, NoListener, AllowUndo);
     return true;
   } catch (ex) {
     appWindow.alert(RemoveDupes.Strings.getByName('failed_to_erase')); // todo: make this folder specific?
