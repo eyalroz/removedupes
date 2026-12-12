@@ -16,20 +16,20 @@
         onload="initDupeReviewDialog();"
         id="removeDuplicatesReviewDialog"
         title="&removedupes_dialog.dialog_title;"
-        style="min-width: 650px">
+        style="height: 450px; min-height: 350px; min-width: 650px; padding: 0.5em;">
 
   <script type="application/javascript" src="chrome://global/content/globalOverlay.js"/>
   <script type="application/javascript" src="chrome://messenger/content/widgetglue.js"/>
   <script type="application/javascript" src="chrome://removedupes/content/removedupes-dialog.js"/>
 
-  <hbox flex="1" style="width: 100%; flex: 1 1 auto; padding: 0.5em">
-    <vbox style="padding-bottom: 1em; resize: both; overflow: auto">
+  <hbox style="width: 100%; resize: both; flex: 1 1 auto">
+    <vbox style="flex: 1 1 auto; height: 100%; resize: both; overflow: auto">
       <description class="header">&removedupes_dialog.tree_label;</description>
       <spacer />
       <tree id="dupeSetsTree"
             enableColumnDrag="true"
             resizable="true"
-            style="height: 400px; flex: auto; box-sizing: border-box; overflow: auto"
+            style="flex: 1 1 auto; overflow: auto"
             persist="sortColumn sortDirection"
             onkeydown="onTreeKeyPress(event);"
             onkeyup="onTreeKeyUp(event);"
@@ -168,7 +168,7 @@
         </radiogroup>
       </groupbox>
     </vbox>
-    <vbox style="min-width: 9em; width: 9em; padding-left: 1em; padding-right: 1em; resize: none">
+    <vbox style="min-width: 9em; width: 9em; resize: none">
       <description style="min-width: 7em">
         &removedupes_dialog.keep_label;
       </description>
